@@ -1,0 +1,8 @@
+torch>=2.0.0
+transformers>=4.44.0
+opencv-python
+speechrecognition
+pyttsx3
+pyaudio
+huggingface_hub
+pymupdf   # for PDF (import fitz)

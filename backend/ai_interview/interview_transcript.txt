@@ -1,0 +1,23 @@
+Q1: Tell me about your recent project.
+A1: 
+
+Q2: Which programming languages do you know?
+A2: 
+
+Q3: How do you approach debugging?
+A3: 
+
+Feedback1: **Overall Feedback:**
+
+**Q: Tell me about your recent project.**  
+**Strengths:** If you provided specific details about the project, including your role and the technologies used, it showcases your hands-on experience.  
+**Areas to Improve:** Ensure you highlight the impact of the project, any challenges faced, and how you overcame them. This demonstrates problem-solving skills and results-oriented thinking.
+
+**Q: Which programming languages do you know?**  
+**Strengths:** Listing a variety of languages indicates versatility and adaptability.  
+**Areas to Improve:** Consider elaborating on your proficiency level with each language and providing examples of projects where you utilized them. This adds depth to your answer.
+
+**Q: How do you approach debugging?**  
+**Strengths:** A structured approach to debugging shows analytical thinking and methodical problem-solving.  
+**Areas to Improve:** Include specific techniques or tools you use, and perhaps a brief example of a debugging challenge you faced and resolved. This will illustrate your practical experience and effectiveness in debugging.
+

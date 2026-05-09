@@ -1,0 +1,27 @@
+[
+    {
+        "question": "Tell me about yourself.",
+        "answer": "Could not understand.",
+        "behavior": "Face detected, good engagement."
+    },
+    {
+        "question": "What are your strengths and weaknesses?",
+        "answer": "kar raha hai",
+        "behavior": "Face detected, good engagement."
+    },
+    {
+        "question": "Why should we hire you?",
+        "answer": "Could not understand.",
+        "behavior": "Face detected, good engagement."
+    },
+    {
+        "question": "Where do you see yourself in 5 years?",
+        "answer": "Could not understand.",
+        "behavior": "Face detected, good engagement."
+    },
+    {
+        "question": "Can you describe a challenging situation you faced and how you handled it?",
+        "answer": "Could not understand.",
+        "behavior": "Face detected, good engagement."
+    }
+]

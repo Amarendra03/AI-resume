@@ -1,0 +1,176 @@
+// INTERVIEW FLOW STATE MACHINE - Complete replacement
+// Replace lines 610-680 in AIResumeInterview.jsx
+
+  // INTERVIEW FLOW STATE MACHINE
+  useEffect(() => {
+    if (currentStep !== 'interview-session' || !interviewSession) return;
+
+    console.log('[FLOW] State changed to:', interviewState);
+    console.log('[FLOW] Current question:', currentQuestionIndex + 1);
+
+    // Clear any existing timer
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+
+    switch (interviewState) {
+      case 'asking':
+        // AI is asking the question
+        console.log('[FLOW] 🎤 AI asking question...');
+        const question = getCurrentQuestion();
+        
+        // Speak the question
+        setTimeout(() => {
+          speakText(question);
+        }, 500);
+        
+        // Move to WAITING after question is spoken (2 seconds)
+        timerRef.current = setTimeout(() => {
+          console.log('[FLOW] ⏳ Moving to WAITING state');
+          setInterviewState('waiting');
+          setHasUserSpoken(false);
+          setQuestionTimer(0);
+          
+          // Start recording
+          startRecording();
+        }, 2000);
+        break;
+
+      case 'waiting':
+        // Waiting for user to start speaking (40 second window)
+        console.log('[FLOW] ⏳ WAITING for user to speak (40s window)');
+        let waitTime = 0;
+        
+        const waitInterval = setInterval(() => {
+          waitTime++;
+          setQuestionTimer(waitTime);
+          
+          // Check if user started speaking
+          if (hasUserSpoken) {
+            console.log('[FLOW] ✅ User started speaking, moving to LISTENING');
+            clearInterval(waitInterval);
+            setInterviewState('listening');
+            return;
+          }
+          
+          // 40 seconds with no speech - skip question
+          if (waitTime >= 40) {
+            console.log('[FLOW] ⏰ 40 seconds elapsed with no speech - skipping');
+            clearInterval(waitInterval);
+            stopRecording();
+            
+            // AI acknowledges silence and moves on
+            setTimeout(() => {
+              speakText("Alright, let's move to the next question.");
+              setTimeout(() => {
+                moveToNextQuestion();
+              }, 2000);
+            }, 500);
+          }
+        }, 1000);
+        
+        timerRef.current = waitInterval;
+        break;
+
+      case 'listening':
+        // User is speaking, listen for 15 seconds
+        console.log('[FLOW] 🎧 LISTENING to user answer (15s window)');
+        let listenTime = 0;
+        
+        const listenInterval = setInterval(() => {
+          listenTime++;
+          
+          // After 15 seconds of listening, stop
+          if (listenTime >= 15) {
+            console.log('[FLOW] ✅ 15 seconds listening complete');
+            clearInterval(listenInterval);
+            stopRecording();
+            setInterviewState('acknowledging');
+          }
+        }, 1000);
+        
+        timerRef.current = listenInterval;
+        break;
+
+      case 'acknowledging':
+        // AI gives short acknowledgment
+        console.log('[FLOW] 👍 Acknowledging answer');
+        const acknowledgments = ['Okay.', 'Got it.', 'Thank you.', 'I understand.', 'Alright.'];
+        const randomAck = acknowledgments[Math.floor(Math.random() * acknowledgments.length)];
+        
+        setTimeout(() => {
+          speakText(randomAck);
+          
+          // Move to next question after acknowledgment
+          setTimeout(() => {
+            moveToNextQuestion();
+          }, 2000);
+        }, 500);
+        break;
+
+      case 'next':
+        // Move to next question
+        console.log('[FLOW] ➡️ Moving to next question');
+        setInterviewState('asking');
+        break;
+    }
+
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        clearInterval(timerRef.current);
+      }
+    };
+  }, [interviewState, currentStep, interviewSession, hasUserSpoken]);
+
+  // Helper function to move to next question
+  const moveToNextQuestion = () => {
+    console.log('[FLOW] 🔄 moveToNextQuestion called');
+    
+    // Save current answer
+    const answer = currentAnswerRef.current.trim();
+    if (answer) {
+      const newAnswer = {
+        question: getCurrentQuestion(),
+        answer: answer,
+        timestamp: new Date().toISOString(),
+        questionType: getCurrentQuestionData()?.type || 'general'
+      };
+      
+      setInterviewAnswers(prev => [...prev, newAnswer]);
+      console.log('[FLOW] Answer saved:', answer.substring(0, 50) + '...');
+    } else {
+      console.log('[FLOW] No answer to save (empty)');
+    }
+    
+    // Reset for next question
+    setCurrentAnswer('');
+    currentAnswerRef.current = '';
+    setInterimTranscript('');
+    setHasUserSpoken(false);
+    setAnswerStartTime(null);
+    setQuestionTimer(0);
+    
+    // Check if more questions exist
+    const totalQuestions = getTotalQuestions();
+    if (currentQuestionIndex + 1 < totalQuestions) {
+      console.log('[FLOW] ✅ Moving to question', currentQuestionIndex + 2);
+      setCurrentQuestionIndex(prev => prev + 1);
+      setInterviewState('asking');
+    } else {
+      console.log('[FLOW] 🏁 Interview complete!');
+      completeInterview();
+    }
+  };
+
+  // Start interview when session begins
+  useEffect(() => {
+    if (currentStep === 'interview-session' && interviewSession && interviewState === 'idle') {
+      console.log('[FLOW] 🚀 Starting interview flow');
+      setTimeout(() => {
+        setInterviewState('asking');
+      }, 1000);
+    }
+  }, [currentStep, interviewSession]);
